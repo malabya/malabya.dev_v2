@@ -1,0 +1,274 @@
+---
+import { Image } from 'astro:assets';
+import type { PostSummary } from '../../lib/posts';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import FormattedDate from '../ui/FormattedDate.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+interface Props {
+	posts: PostSummary[];
+	/** list: numbered rows with a one-line summary. cards: image cards in a grid. */
+	variant?: 'list' | 'cards';
+	/** Section heading; omit when the page's h1 already introduces the list. */
+	title?: string;
+	intro?: string;
+	action?: { label: string; href: string };
+	id?: string;
+	/** Heading level for each post title. */
+	postHeading?: 'h2' | 'h3';
+}
+
+const { posts, variant = 'list', title, intro, action, id = 'posts', postHeading: PostHeading = 'h3' } = Astro.props;
+const headingId = `${id}-title`;
+---
+
+<section class:list={['posts', `posts--${variant}`]} aria-labelledby={title ? headingId : undefined}>
+	<Container>
+		{
+			title && (
+				<SectionHeading id={headingId} title={title} intro={intro}>
+					{action && (
+						<Button slot="action" href={action.href} size="sm">
+							{action.label}
+						</Button>
+					)}
+				</SectionHeading>
+			)
+		}
+		{
+			variant === 'list' ? (
+				<ol class="lineup">
+					{posts.map((post, index) => (
+						<li class="lineup__row">
+							<span class="lineup__n" aria-hidden="true">
+								{index + 1}
+							</span>
+							<div class="lineup__who">
+								<PostHeading class="lineup__title">
+									<a href={post.href}>{post.title}</a>
+								</PostHeading>
+								<small>{post.category}</small>
+							</div>
+							<div class="lineup__about">
+								<p>{post.description}</p>
+								<p class="lineup__aside">
+									<FormattedDate date={post.date} /> • {post.readingTime}
+								</p>
+							</div>
+						</li>
+					))}
+				</ol>
+			) : (
+				<ul class="cards">
+					{posts.map((post, index) => (
+						<li class="card">
+							<Image
+								src={post.image}
+								alt={post.imageAlt ?? ''}
+								width={480}
+								height={300}
+								widths={[360, 480, 720]}
+								sizes="(max-width: 620px) 100vw, (max-width: 920px) 50vw, 360px"
+								loading={index < 3 ? 'eager' : 'lazy'}
+								class="card__img"
+							/>
+							<div class="card__body">
+								<p class="card__category">{post.category}</p>
+								<PostHeading class="card__title">
+									<a href={post.href}>{post.title}</a>
+								</PostHeading>
+								<p class="card__text">{post.description}</p>
+								<p class="card__meta">
+									<FormattedDate date={post.date} /> • {post.readingTime}
+								</p>
+							</div>
+						</li>
+					))}
+				</ul>
+			)
+		}
+	</Container>
+</section>
+
+<style>
+	.posts {
+		padding-block: var(--section-pad);
+	}
+
+	.posts--cards {
+		padding-top: var(--space-4);
+	}
+
+	/* Numbered list */
+	.lineup {
+		margin: 44px 0 0;
+		padding: 0;
+		list-style: none;
+		border-top: var(--rule-strong);
+	}
+
+	.lineup__row {
+		position: relative;
+		display: grid;
+		grid-template-columns: 56px 1fr 1.3fr;
+		gap: 20px;
+		padding: 16px 0 18px;
+		border-bottom: var(--rule);
+		align-items: baseline;
+	}
+
+	.lineup__n {
+		font-family: var(--font-display);
+		font-weight: var(--weight-heavy);
+		font-size: var(--text-lg);
+		color: var(--color-ink-soft);
+	}
+
+	.lineup__title {
+		font-weight: var(--weight-bold);
+		font-size: 1.25rem;
+		line-height: 1.2;
+		letter-spacing: var(--tracking-tight);
+	}
+
+	.lineup__who small {
+		display: block;
+		margin-top: 2px;
+		font-size: var(--text-sm);
+		color: var(--color-ink-soft);
+	}
+
+	.lineup__about {
+		color: var(--color-ink-soft);
+	}
+
+	.lineup__aside {
+		margin-top: 2px;
+		font-size: var(--text-sm);
+		font-weight: var(--weight-semibold);
+		color: var(--color-red-text);
+	}
+
+	/* Cards */
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-6);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.card {
+		position: relative;
+		display: grid;
+		grid-template-rows: auto 1fr;
+		background: var(--color-card);
+		border: var(--border-soft);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		transition:
+			transform var(--duration-fast) var(--ease),
+			box-shadow var(--duration-fast) var(--ease),
+			border-color var(--duration-fast) var(--ease);
+	}
+
+	.card:hover {
+		border-color: var(--color-ink);
+		box-shadow: var(--shadow-md);
+		transform: translate(-1px, -1px);
+	}
+
+	.card :global(.card__img) {
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		border-bottom: var(--border-soft);
+	}
+
+	.card__body {
+		display: grid;
+		align-content: start;
+		gap: var(--space-3);
+		padding: var(--space-5) var(--space-5) var(--space-6);
+	}
+
+	.card__category {
+		font-size: var(--text-sm);
+		font-weight: var(--weight-semibold);
+		color: var(--color-ink-soft);
+	}
+
+	.card__title {
+		font-weight: var(--weight-heavy);
+		font-size: 1.3rem;
+		line-height: 1.2;
+		letter-spacing: var(--tracking-tight);
+	}
+
+	.card__text {
+		font-size: var(--text-sm);
+		color: var(--color-ink-soft);
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.card__meta {
+		font-size: var(--text-sm);
+		font-weight: var(--weight-semibold);
+		color: var(--color-red-text);
+	}
+
+	/* The title link covers the whole row or card. */
+	.lineup__title a,
+	.card__title a {
+		text-decoration: none;
+	}
+
+	.lineup__title a::after,
+	.card__title a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.lineup__row:hover .lineup__title a,
+	.card:hover .card__title a {
+		text-decoration: underline;
+	}
+
+	.lineup__title a:focus-visible,
+	.card__title a:focus-visible {
+		outline: none;
+	}
+
+	.lineup__row:has(:focus-visible),
+	.card:has(:focus-visible) {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-offset);
+	}
+
+	@media (max-width: 57.5em) {
+		.lineup__row {
+			grid-template-columns: 40px 1fr;
+		}
+
+		.lineup__about {
+			grid-column: 2;
+		}
+
+		.cards {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 38.75em) {
+		.cards {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

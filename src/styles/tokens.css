@@ -1,0 +1,128 @@
+/*
+  Design tokens, modelled on the reference site's palette, type and rhythm.
+  Every color, size, space, radius, shadow and duration used in components comes from here.
+*/
+:root {
+	/* Color */
+	--color-paper: #f3f6fb;
+	--color-card: #ffffff;
+	--color-ink: #101b3b;
+	--color-ink-soft: #4a5677;
+	--color-line: #d5dcea;
+	--color-red: #e1242b;
+	/* Red for small text on paper: #e1242b is only 4.3:1 there. */
+	--color-red-text: #c81e25;
+	--color-green: #1f9d55;
+	--color-gold: #f0b323;
+	--color-miss: #8791a8;
+	--color-key: #dde3f0;
+	--color-on-dark: #ffffff;
+	--color-on-dark-soft: #c9d2ea;
+	--color-on-dark-muted: #9aa6c8;
+	--color-dark-rule: #3a4772;
+
+	/* Type families */
+	--font-display: var(--font-bricolage), 'Arial Narrow', Arial, sans-serif;
+	--font-body: var(--font-instrument), system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+	/* Type weights */
+	--weight-regular: 400;
+	--weight-medium: 500;
+	--weight-semibold: 600;
+	--weight-bold: 700;
+	--weight-heavy: 800;
+
+	/* Type sizes */
+	--text-sm: 0.95rem;
+	--text-base: 1.125rem;
+	--text-md: 1.2rem;
+	--text-lg: 1.3rem;
+	--text-h3: 1.35rem;
+	--text-xl: 1.6rem;
+	--text-big: clamp(1.8rem, 3.4vw, 2.6rem);
+	--text-h2: clamp(2rem, 4.6vw, 3.5rem);
+	--text-h1: clamp(2.3rem, 4.1vw, 3.5rem);
+	--text-display: clamp(2.6rem, 6.5vw, 5rem);
+	--text-tile: 2rem;
+
+	/* Line height and tracking */
+	--leading-tight: 1.02;
+	--leading-heading: 1.04;
+	--leading-snug: 1.15;
+	--leading-body: 1.55;
+	--leading-relaxed: 1.7;
+	--tracking-display: -0.02em;
+	--tracking-tight: -0.01em;
+
+	/* Space */
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.25rem;
+	--space-6: 1.5rem;
+	--space-7: 1.75rem;
+	--space-8: 2.25rem;
+	--space-9: 2.75rem;
+	--space-10: 3.5rem;
+	--space-11: 4.5rem;
+	--space-12: 5.5rem;
+	--space-13: 8rem;
+
+	/* Layout */
+	--container: 70rem;
+	--container-narrow: 46rem;
+	--gutter: 1.75rem;
+	--measure: 58ch;
+	--measure-wide: 62ch;
+	--section-pad: var(--space-12);
+
+	/* Shape */
+	--radius-sm: 6px;
+	--radius-md: 10px;
+	--radius-lg: 14px;
+	--radius-pill: 99px;
+	--border-width: 2px;
+	--border: var(--border-width) solid var(--color-ink);
+	--border-soft: var(--border-width) solid var(--color-line);
+	--rule: 1px solid var(--color-line);
+	--rule-strong: var(--border-width) solid var(--color-ink);
+
+	/* Shadows: flat, offset, no blur */
+	--shadow-sm: 3px 3px 0 var(--color-ink);
+	--shadow-md: 4px 4px 0 var(--color-ink);
+	--shadow-lg: 6px 6px 0 var(--color-ink);
+	--shadow-press: 1px 1px 0 var(--color-ink);
+
+	/* Tilt used for highlighted cards and the header tag */
+	--tilt: -2deg;
+	--tilt-card: -1.5deg;
+
+	/* Focus */
+	--focus-ring: 3px solid var(--color-red);
+	--focus-offset: 3px;
+
+	/* Motion */
+	--duration-fast: 120ms;
+	--duration-tile: 220ms; /* keep in sync with FLIP_MS in TileBoard.astro */
+	--duration: 400ms;
+	--ease: ease;
+
+	/* Media sizes */
+	--tile: 56px;
+	--tile-gap: 8px;
+	--logo-size: 3rem;
+	--icon-sm: 1.25rem;
+	--icon-md: 2.5rem;
+}
+
+@media (max-width: 38.75em) {
+	:root {
+		--text-base: 1.0625rem;
+		--gutter: 1.125rem;
+		--section-pad: 4rem;
+		--tile-gap: 5px;
+		--text-tile: 1.35rem;
+	}
+}

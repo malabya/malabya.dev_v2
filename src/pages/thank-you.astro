@@ -1,0 +1,16 @@
+---
+import Hero from '../components/sections/Hero.astro';
+import Button from '../components/ui/Button.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const lede = 'I’ve received your message and really appreciate you getting in touch. I’ll respond shortly.';
+---
+
+<BaseLayout title="Thanks for Reaching Out" description={lede} showCta={false} noindex>
+	<Hero variant="page" title="Thanks for Reaching Out" lede={lede} breadcrumbs={[{ label: 'Thanks For Reaching Out' }]}>
+		<Fragment slot="actions">
+			<Button href="/blog">Blog</Button>
+			<Button href="/work">Work</Button>
+		</Fragment>
+	</Hero>
+</BaseLayout>

@@ -1,0 +1,37 @@
+---
+import { WEB3FORMS_ACCESS_KEY } from 'astro:env/server';
+import ContactForm from '../components/sections/ContactForm.astro';
+import { site } from '../data/site';
+import { socialLinks } from '../data/social';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const description = `Got something on your mind? Whether it’s a new project, a collaboration, or just a quick hello — Fill out the form below or reach out directly at ${site.email} — I’d love to hear from you.`;
+---
+
+<BaseLayout title="Website Contact" description={description} showCta={false}>
+	<ContactForm
+		title="Get In Touch"
+		breadcrumbs={[{ label: 'Contact' }]}
+		social={socialLinks}
+		socialHeading={site.footerSocialIntro}
+		linkHint=" (opens in a new tab)"
+		label="Contact form"
+		action="https://api.web3forms.com/submit"
+		accessKey={WEB3FORMS_ACCESS_KEY}
+		redirectUrl={new URL('/thank-you', site.url).href}
+		notificationSubject={`New message from ${new URL(site.url).host}`}
+		email={site.email}
+		submitLabel="Send Message"
+		fields={[
+			{ name: 'name', label: 'Name', type: 'text', autocomplete: 'name' },
+			{ name: 'email', label: 'Email', type: 'email', autocomplete: 'email' },
+			{ name: 'topic', label: 'Subject', type: 'text', full: true },
+			{ name: 'message', label: 'Message', type: 'textarea', full: true },
+		]}
+	>
+		<Fragment slot="intro">
+			Got something on your mind? Whether it’s a new project, a collaboration, or just a quick hello — Fill out the
+			form below or reach out directly at <a href={`mailto:${site.email}`}>{site.email}</a> — I’d love to hear from you.
+		</Fragment>
+	</ContactForm>
+</BaseLayout>

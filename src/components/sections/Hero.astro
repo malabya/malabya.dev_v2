@@ -1,0 +1,181 @@
+---
+import Breadcrumbs, { type Crumb } from '../layout/Breadcrumbs.astro';
+import Container from '../ui/Container.astro';
+
+export interface StatusItem {
+	label: string;
+	value: string;
+}
+
+interface Props {
+	/**
+	 * home: visual slot beside the text, then a status strip.
+	 * page: breadcrumbs, title and lede for inner pages.
+	 */
+	variant?: 'home' | 'page';
+	/** Plain-text title. Use the `title` slot instead for inline markup. */
+	title?: string;
+	/** Short red line above the title. */
+	hello?: string;
+	/** Plain-text lede. Use the `lede` slot instead for inline markup such as links. */
+	lede?: string;
+	/** Facts shown under the hero, separated by a rule. */
+	status?: StatusItem[];
+	breadcrumbs?: Crumb[];
+}
+
+const { variant = 'page', title, hello, lede, status, breadcrumbs } = Astro.props;
+const hasVisual = Astro.slots.has('visual');
+const hasActions = Astro.slots.has('actions');
+const hasLedeSlot = Astro.slots.has('lede');
+---
+
+<section class:list={['hero', `hero--${variant}`]}>
+	<Container>
+		{breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+		<!-- Text comes first in the source so it leads on small screens; on wide screens the grid places the visual on the left. -->
+		<div class:list={['hero__grid', hasVisual && 'hero__grid--visual']}>
+			<div class="hero__text">
+				{hello && <p class="hero__hello">{hello}</p>}
+				<h1 class="hero__title">
+					{title}
+					<slot name="title" />
+				</h1>
+				{lede && <p class="hero__lede">{lede}</p>}
+				{
+					hasLedeSlot && (
+						<p class="hero__lede">
+							<slot name="lede" />
+						</p>
+					)
+				}
+				{
+					hasActions && (
+						<div class="hero__actions">
+							<slot name="actions" />
+						</div>
+					)
+				}
+			</div>
+			{
+				hasVisual && (
+					<div class="hero__visual">
+						<slot name="visual" />
+					</div>
+				)
+			}
+		</div>
+		{
+			status && status.length > 0 && (
+				<p class="hero__status">
+					{status.map((item, index) => (
+						<>
+							{item.label}: <b>{item.value}</b>
+							{index < status.length - 1 ? '. ' : '.'}
+						</>
+					))}
+				</p>
+			)
+		}
+	</Container>
+</section>
+
+<style>
+	.hero {
+		padding-block: 36px 72px;
+	}
+
+	.hero__grid--visual {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		grid-template-areas: 'visual text';
+		gap: var(--space-10);
+		align-items: start;
+	}
+
+	.hero__grid--visual .hero__visual {
+		grid-area: visual;
+	}
+
+	.hero__grid--visual .hero__text {
+		grid-area: text;
+	}
+
+	.hero__hello {
+		font-family: var(--font-display);
+		font-weight: var(--weight-bold);
+		font-size: var(--text-lg);
+		color: var(--color-red-text);
+		margin-bottom: 14px;
+	}
+
+	.hero__title {
+		font-size: var(--text-h1);
+	}
+
+	.hero__lede {
+		margin-top: 18px;
+		font-size: var(--text-lg);
+		max-width: var(--measure);
+	}
+
+	.hero__lede :global(a) {
+		color: var(--color-ink);
+		font-weight: var(--weight-semibold);
+		text-underline-offset: 0.18em;
+	}
+
+	.hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 14px;
+		margin-top: 30px;
+	}
+
+	.hero__status {
+		margin-top: 44px;
+		padding-top: 20px;
+		border-top: var(--rule-strong);
+		font-size: 1.05rem;
+	}
+
+	.hero__status b {
+		font-family: var(--font-display);
+		font-weight: var(--weight-heavy);
+	}
+
+	/* Inner pages */
+	.hero--page {
+		padding-block: 36px var(--space-10);
+	}
+
+	.hero--page :global(.breadcrumbs) {
+		margin-bottom: var(--space-9);
+	}
+
+	.hero--page .hero__title {
+		font-size: var(--text-h2);
+		max-width: 18ch;
+	}
+
+	.hero--page .hero__lede {
+		font-size: var(--text-md);
+		color: var(--color-ink-soft);
+	}
+
+	@media (max-width: 66.25em) {
+		.hero__grid--visual {
+			grid-template-columns: 1fr;
+			grid-template-areas:
+				'text'
+				'visual';
+			gap: var(--space-8);
+		}
+
+		.hero--home .hero__title {
+			max-width: 16ch;
+			font-size: clamp(2.3rem, 7vw, 4rem);
+		}
+	}
+</style>

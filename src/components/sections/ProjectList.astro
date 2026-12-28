@@ -1,0 +1,203 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import BrowserFrame from '../ui/BrowserFrame.astro';
+import Container from '../ui/Container.astro';
+import Tag from '../ui/Tag.astro';
+
+export interface Project {
+	title: string;
+	url: string;
+	image: ImageMetadata;
+	imageAlt: string;
+	company?: string;
+	tags: string[];
+	description: string;
+}
+
+interface Props {
+	projects: Project[];
+	/** Screen-reader text added to each external project link, e.g. " (opens in a new tab)". */
+	linkHint: string;
+	/** Accessible name for the list. */
+	label: string;
+}
+
+const { projects, linkHint, label } = Astro.props;
+---
+
+<section class="projects" aria-label={label}>
+	<Container>
+		<ol class="projects__list">
+			{
+				projects.map((project, index) => (
+					<li class:list={['project', index % 2 === 1 && 'project--flip']}>
+						<BrowserFrame class="project__window">
+							<Image
+								src={project.image}
+								alt={project.imageAlt}
+								width={720}
+								widths={[400, 720, 1080]}
+								sizes="(max-width: 920px) 100vw, 640px"
+							/>
+						</BrowserFrame>
+						<div class="project__body">
+							{project.company && <p class="project__company">{project.company}</p>}
+							<h2 class="project__title">
+								<a href={project.url} target="_blank" rel="noopener">
+									{project.title}
+									<span class="project__arrow" aria-hidden="true">
+										↗
+									</span>
+									<span class="sr-only">{linkHint}</span>
+								</a>
+							</h2>
+							<p class="project__text">{project.description}</p>
+							<ul class="project__tags">
+								{project.tags.map((tag) => (
+									<Tag as="li">{tag}</Tag>
+								))}
+							</ul>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+	</Container>
+</section>
+
+<style>
+	.projects {
+		padding-block: var(--space-6) var(--section-pad);
+	}
+
+	.projects__list {
+		display: grid;
+		gap: var(--space-13);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Screenshot on the left, text on the right; every other row is mirrored. */
+	.project {
+		--overlap: var(--space-9);
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		grid-template-areas: 'window body';
+		gap: var(--space-8);
+		align-items: center;
+	}
+
+	.project--flip {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		grid-template-areas: 'body window';
+	}
+
+	.project :global(.project__window) {
+		grid-area: window;
+	}
+
+	/* Text column */
+	.project__body {
+		grid-area: body;
+		position: relative;
+		z-index: 1;
+		text-align: right;
+	}
+
+	.project--flip .project__body {
+		text-align: left;
+	}
+
+	.project__company {
+		margin-bottom: var(--space-2);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-semibold);
+		color: var(--color-ink-soft);
+	}
+
+	.project__title {
+		font-size: var(--text-xl);
+		line-height: var(--leading-snug);
+		letter-spacing: var(--tracking-tight);
+		max-width: none;
+	}
+
+	.project__title a {
+		text-decoration: none;
+	}
+
+	.project__title a:hover {
+		text-decoration: underline;
+		text-decoration-thickness: var(--border-width);
+		text-underline-offset: 0.12em;
+	}
+
+	.project__arrow {
+		margin-left: 0.15em;
+		font-size: 0.8em;
+		color: var(--color-red);
+	}
+
+	/* Description card that overlaps the screenshot's edge. */
+	.project__text {
+		margin-top: var(--space-4);
+		margin-left: calc(var(--overlap) * -1 - var(--space-8));
+		padding: 18px 22px;
+		text-align: left;
+		color: var(--color-ink-soft);
+		background: var(--color-card);
+		border: var(--border-soft);
+		border-radius: var(--radius-md);
+	}
+
+	.project--flip .project__text {
+		margin-left: 0;
+		margin-right: calc(var(--overlap) * -1 - var(--space-8));
+	}
+
+	.project__tags {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: var(--space-2);
+		margin: var(--space-5) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.project--flip .project__tags {
+		justify-content: flex-start;
+	}
+
+	@media (max-width: 57.5em) {
+		.projects__list {
+			gap: var(--space-12);
+		}
+
+		.project,
+		.project--flip {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas:
+				'window'
+				'body';
+			gap: var(--space-6);
+		}
+
+		.project__body,
+		.project--flip .project__body {
+			text-align: left;
+		}
+
+		.project__text,
+		.project--flip .project__text {
+			margin-inline: 0;
+		}
+
+		.project__tags,
+		.project--flip .project__tags {
+			justify-content: flex-start;
+		}
+	}
+</style>

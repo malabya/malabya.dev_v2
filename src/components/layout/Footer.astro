@@ -1,0 +1,46 @@
+---
+import type { SocialLink } from '../../data/social';
+
+interface Props {
+	siteName: string;
+	note: string;
+	/** Lead-in before the social links, e.g. "Find me on". */
+	socialIntro: string;
+	social: SocialLink[];
+}
+
+const { siteName, note, socialIntro, social } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+	<p>© {year} {siteName}. {note}.</p>
+	<p>
+		{socialIntro}{' '}
+		{
+			social.map((link, index) => (
+				<>
+					<a href={link.href} rel="me noopener" target="_blank">
+						{link.label}
+						<span class="sr-only"> (opens in a new tab)</span>
+					</a>
+					{index < social.length - 2 ? ', ' : index === social.length - 2 ? ' and ' : '.'}
+				</>
+			))
+		}
+	</p>
+</footer>
+
+<style>
+	.foot {
+		max-width: calc(var(--container) + 2 * var(--gutter));
+		margin-inline: auto;
+		padding: 40px var(--gutter) 56px;
+		font-size: var(--text-sm);
+		color: var(--color-ink-soft);
+	}
+
+	.foot p + p {
+		margin-top: 8px;
+	}
+</style>

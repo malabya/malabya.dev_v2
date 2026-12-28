@@ -1,0 +1,79 @@
+---
+import Card from '../ui/Card.astro';
+import Container from '../ui/Container.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+export interface Feature {
+	title: string;
+	description: string;
+}
+
+interface Props {
+	id: string;
+	title: string;
+	intro?: string;
+	items: Feature[];
+	/** Index of the card shown in red and tilted. Omit for none. */
+	highlight?: number;
+}
+
+const { id, title, intro, items, highlight } = Astro.props;
+const headingId = `${id}-title`;
+---
+
+<section class="features" aria-labelledby={headingId}>
+	<Container>
+		<SectionHeading id={headingId} title={title} intro={intro} />
+		<ul class="features__ladder" style={`--count: ${items.length}`}>
+			{
+				items.map((item, index) => (
+					<Card as="li" variant={index === highlight ? 'highlight' : 'plain'} class="features__rung">
+						<h3 class="features__title">{item.title}</h3>
+						<p class="features__text">{item.description}</p>
+					</Card>
+				))
+			}
+		</ul>
+	</Container>
+</section>
+
+<style>
+	.features {
+		padding-block: var(--section-pad);
+	}
+
+	.features__ladder {
+		display: grid;
+		grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+		gap: 12px;
+		margin: 40px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.features__title {
+		font-size: var(--text-lg);
+	}
+
+	.features__text {
+		margin-top: var(--space-2);
+		font-size: var(--text-sm);
+		color: var(--color-ink-soft);
+	}
+
+	.features :global(.card--highlight) .features__text {
+		color: var(--color-on-dark);
+	}
+
+	@media (max-width: 57.5em) {
+		.features__ladder {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 38.75em) {
+		.features__ladder {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

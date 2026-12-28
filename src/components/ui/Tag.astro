@@ -1,0 +1,42 @@
+---
+interface Props {
+	/**
+	 * chip: small bordered label (project tags, post tags).
+	 * stamp: the red, tilted label used in the header.
+	 */
+	variant?: 'chip' | 'stamp';
+	as?: 'span' | 'li';
+}
+
+const { variant = 'chip', as: Tag = 'span' } = Astro.props;
+---
+
+<Tag class:list={['tag', `tag--${variant}`]}><slot /></Tag>
+
+<style>
+	.tag {
+		display: inline-block;
+		line-height: var(--leading-snug);
+	}
+
+	.tag--chip {
+		font-size: var(--text-sm);
+		font-weight: var(--weight-semibold);
+		padding: 4px 10px;
+		border: var(--border-soft);
+		border-radius: var(--radius-sm);
+		background: var(--color-card);
+		color: var(--color-ink);
+	}
+
+	.tag--stamp {
+		font-family: var(--font-display);
+		font-weight: var(--weight-bold);
+		font-size: 1rem;
+		padding: 5px 12px 6px;
+		border-radius: var(--radius-sm);
+		background: var(--color-red);
+		color: var(--color-on-dark);
+		transform: rotate(var(--tilt));
+	}
+</style>

@@ -1,0 +1,85 @@
+---
+import type { ImageMetadata } from 'astro';
+import '../styles/global.css';
+import Footer from '../components/layout/Footer.astro';
+import Header from '../components/layout/Header.astro';
+import SEO from '../components/layout/SEO.astro';
+import CallToAction from '../components/sections/CallToAction.astro';
+import { mainNav } from '../data/navigation';
+import { site } from '../data/site';
+import { socialLinks } from '../data/social';
+
+interface Props {
+	/** Page name; becomes "<title> | Malabya". Omit on the home page. */
+	title?: string;
+	description: string;
+	image?: ImageMetadata;
+	type?: 'website' | 'article';
+	publishedTime?: Date;
+	jsonLd?: Record<string, unknown>[];
+	/** Show the "Have a Project in Your Mind?" band before the footer. */
+	showCta?: boolean;
+	/** Keep the page out of search results. */
+	noindex?: boolean;
+}
+
+const { title, description, image, type, publishedTime, jsonLd, showCta = true, noindex = false } = Astro.props;
+const fullTitle = title ? site.titleTemplate(title) : site.homeTitle;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+	<head>
+		<SEO
+			title={fullTitle}
+			description={description}
+			image={image}
+			type={type}
+			publishedTime={publishedTime}
+			jsonLd={jsonLd}
+			noindex={noindex}
+		/>
+	</head>
+	<body>
+		<a class="skip-link" href="#main-content">Skip to main content</a>
+		<Header wordmark={site.shortName} siteName={site.name} nav={mainNav} stampHref="/contact" />
+		<main id="main-content" tabindex="-1">
+			<slot />
+		</main>
+		{
+			showCta && (
+				<CallToAction
+					title={site.contactCta.title}
+					body={site.contactCta.body}
+					email={site.email}
+					buttonLabel={site.contactCta.buttonLabel}
+					buttonHref={site.contactCta.buttonHref}
+				/>
+			)
+		}
+		<Footer siteName={site.name} note={site.footerNote} socialIntro={site.footerSocialIntro} social={socialLinks} />
+	</body>
+</html>
+
+<style>
+	.skip-link {
+		position: absolute;
+		top: var(--space-2);
+		left: var(--space-2);
+		z-index: 10;
+		padding: var(--space-2) var(--space-4);
+		background: var(--color-ink);
+		color: var(--color-on-dark);
+		font-weight: var(--weight-semibold);
+		border-radius: var(--radius-sm);
+		transform: translateY(-200%);
+	}
+
+	.skip-link:focus {
+		transform: none;
+	}
+
+	main:focus {
+		outline: none;
+	}
+</style>
