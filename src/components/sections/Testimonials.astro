@@ -1,0 +1,131 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Container from '../ui/Container.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+export interface Testimonial {
+	name: string;
+	role: string;
+	avatar: ImageMetadata;
+	profileUrl: string;
+	/** The recommendation, one string per paragraph. */
+	paragraphs: string[];
+}
+
+interface Props {
+	id: string;
+	title: string;
+	intro?: string;
+	items: Testimonial[];
+	/** Screen-reader text added to each profile link, e.g. " on LinkedIn (opens in a new tab)". */
+	profileLinkHint: string;
+}
+
+const { id, title, intro, items, profileLinkHint } = Astro.props;
+const headingId = `${id}-title`;
+---
+
+<section class="quotes" aria-labelledby={headingId}>
+	<Container>
+		<SectionHeading id={headingId} title={title} intro={intro} />
+		<ul class="quotes__list">
+			{
+				items.map((item) => (
+					<li class="quotes__item">
+						<figure class="quote">
+							<blockquote class="quote__text">
+								{item.paragraphs.map((paragraph) => (
+									<p>{paragraph}</p>
+								))}
+							</blockquote>
+							<figcaption class="quote__who">
+								<Image src={item.avatar} alt="" width={48} height={48} class="quote__avatar" />
+								<span>
+									<a href={item.profileUrl} target="_blank" rel="noopener" class="quote__name">
+										{item.name}
+										<span class="sr-only">{profileLinkHint}</span>
+									</a>
+									<small>{item.role}</small>
+								</span>
+							</figcaption>
+						</figure>
+					</li>
+				))
+			}
+		</ul>
+	</Container>
+</section>
+
+<style>
+	.quotes {
+		padding-block: var(--section-pad);
+	}
+
+	.quotes__list {
+		margin: 44px 0 0;
+		padding: 0;
+		list-style: none;
+		columns: 3 20rem;
+		column-gap: 12px;
+	}
+
+	.quotes__item {
+		break-inside: avoid;
+		margin-bottom: 12px;
+	}
+
+	.quote {
+		margin: 0;
+		background: var(--color-card);
+		border: var(--border-soft);
+		border-radius: var(--radius-md);
+		padding: var(--space-6);
+	}
+
+	.quote__text {
+		margin: 0;
+	}
+
+	.quote__text p {
+		font-size: var(--text-base);
+	}
+
+	.quote__text p + p {
+		margin-top: 12px;
+	}
+
+	.quote__who {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		margin-top: var(--space-5);
+		padding-top: var(--space-4);
+		border-top: var(--rule);
+	}
+
+	.quote__who :global(.quote__avatar) {
+		width: 48px;
+		height: 48px;
+		border-radius: 50%;
+		object-fit: cover;
+		flex: none;
+	}
+
+	.quote__name {
+		font-family: var(--font-display);
+		font-weight: var(--weight-bold);
+		font-size: 1.1rem;
+		text-decoration: none;
+	}
+
+	.quote__name:hover {
+		text-decoration: underline;
+	}
+
+	.quote__who small {
+		display: block;
+		font-size: var(--text-sm);
+		color: var(--color-ink-soft);
+	}
+</style>

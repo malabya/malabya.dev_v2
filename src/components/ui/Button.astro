@@ -1,0 +1,101 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props {
+	/** Renders a link when set, otherwise a button. */
+	href?: string;
+	/**
+	 * yes: green call to action. plain: white. Both have an ink border and offset shadow.
+	 * White on green only passes contrast as large text, so `yes` has no small size.
+	 */
+	variant?: 'yes' | 'plain';
+	size?: 'md' | 'sm' | 'lg';
+	type?: 'button' | 'submit';
+	external?: boolean;
+	download?: boolean;
+	/** Buttons only. */
+	disabled?: boolean;
+	class?: string;
+}
+
+const {
+	href,
+	variant = 'plain',
+	size = 'md',
+	type = 'button',
+	external = false,
+	download = false,
+	disabled = false,
+	class: className,
+} = Astro.props;
+
+const effectiveSize = variant === 'yes' && size === 'sm' ? 'md' : size;
+const classes = ['btn', `btn--${variant}`, `btn--${effectiveSize}`, className];
+const linkAttrs: HTMLAttributes<'a'> = external ? { target: '_blank', rel: 'noopener' } : {};
+---
+
+{
+	href ? (
+		<a href={href} class:list={classes} download={download || undefined} {...linkAttrs}>
+			<slot />
+		</a>
+	) : (
+		<button type={type} class:list={classes} disabled={disabled}>
+			<slot />
+		</button>
+	)
+}
+
+<style>
+	.btn {
+		display: inline-block;
+		font-family: var(--font-display);
+		font-weight: var(--weight-heavy);
+		font-size: var(--text-md);
+		line-height: var(--leading-snug);
+		text-decoration: none;
+		cursor: pointer;
+		border: var(--border);
+		border-radius: var(--radius-md);
+		padding: 14px 24px;
+		background: var(--color-card);
+		color: var(--color-ink);
+		box-shadow: var(--shadow-md);
+		transition:
+			transform var(--duration-fast) var(--ease),
+			box-shadow var(--duration-fast) var(--ease);
+	}
+
+	.btn:hover {
+		transform: translate(-1px, -1px);
+		box-shadow: var(--shadow-lg);
+	}
+
+	.btn:active {
+		transform: translate(3px, 3px);
+		box-shadow: var(--shadow-press);
+	}
+
+	.btn:disabled {
+		cursor: not-allowed;
+		opacity: 0.6;
+		transform: none;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.btn--yes {
+		background: var(--color-green);
+		color: var(--color-on-dark);
+	}
+
+	.btn--sm {
+		font-size: 1rem;
+		padding: 10px 16px;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.btn--lg {
+		font-size: 1.5rem;
+		padding: 18px 34px;
+	}
+</style>

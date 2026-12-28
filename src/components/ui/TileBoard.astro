@@ -1,0 +1,243 @@
+---
+interface Props {
+	/** Words to rotate through. The first `rows` words are shown initially. */
+	words: string[];
+	/** Number of rows on the board. */
+	rows?: number;
+	/** Accessible description of the whole board. */
+	label: string;
+	/** Labels for the pause control. */
+	pauseLabel: string;
+	playLabel: string;
+}
+
+const { words, rows = 3, label, pauseLabel, playLabel } = Astro.props;
+const columns = Math.max(...words.map((word) => word.length));
+
+/** Tile colours, taken from the reference palette. */
+const colors = ['green', 'gold', 'grey', 'red', 'ink', 'plain'] as const;
+
+// Initial (server-rendered) colours follow a fixed pattern so the board looks
+// mixed even before, or without, the script.
+const initialRows = words.slice(0, rows).map((word, rowIndex) =>
+	[...word.toUpperCase().padEnd(columns, ' ')].map((letter, index) => ({
+		letter: letter.trim(),
+		color: letter === ' ' ? 'empty' : colors[(rowIndex * 5 + index * 2 + (index % 3)) % colors.length],
+	})),
+);
+---
+
+<div class="board-wrap" data-tile-board data-words={JSON.stringify(words)} data-columns={columns}>
+	<div class="board" role="img" aria-label={label} style={`--columns: ${columns}`}>
+		{
+			initialRows.map((tiles) => (
+				<div class="board__row" data-row>
+					{tiles.map((tile) => (
+						<span class:list={['tile', `tile--${tile.color}`]} data-tile>
+							{tile.letter}
+						</span>
+					))}
+				</div>
+			))
+		}
+	</div>
+	<button
+		type="button"
+		class="board__toggle"
+		data-toggle
+		data-pause-label={pauseLabel}
+		data-play-label={playLabel}
+		aria-pressed="false"
+		hidden
+	>
+		{pauseLabel}
+	</button>
+</div>
+
+<script>
+	const COLORS = ['green', 'gold', 'grey', 'red', 'ink', 'plain'];
+	const FLIP_MS = 220; // matches --duration-tile
+	const STAGGER_MS = 70;
+
+	const pick = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
+
+	function setupBoard(root: HTMLElement) {
+		const words: string[] = JSON.parse(root.dataset.words ?? '[]');
+		const columns = Number(root.dataset.columns ?? 0);
+		const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-row]'));
+		const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]');
+		if (!toggle || rows.length === 0 || words.length <= rows.length) return;
+
+		const shown = words.slice(0, rows.length);
+		let lastRow = -1;
+		let timer: number | undefined;
+		let userPaused = false;
+		let visible = true;
+
+		function flipRow(rowIndex: number, word: string) {
+			const tiles = Array.from(rows[rowIndex].querySelectorAll<HTMLElement>('[data-tile]'));
+			const letters = [...word.toUpperCase().padEnd(columns, ' ')];
+			tiles.forEach((tile, index) => {
+				window.setTimeout(() => {
+					tile.classList.add('is-flipping');
+					window.setTimeout(() => {
+						const letter = letters[index] ?? ' ';
+						tile.textContent = letter.trim();
+						tile.className = `tile tile--${letter === ' ' ? 'empty' : pick(COLORS)}`;
+						// Keep the flip class so the tile turns back to face the viewer.
+						tile.classList.add('is-flipping');
+						requestAnimationFrame(() => tile.classList.remove('is-flipping'));
+					}, FLIP_MS);
+				}, index * STAGGER_MS);
+			});
+		}
+
+		function step() {
+			const candidates = rows.map((_, index) => index).filter((index) => index !== lastRow);
+			const rowIndex = pick(candidates);
+			const word = pick(words.filter((w) => !shown.includes(w)));
+			shown[rowIndex] = word;
+			lastRow = rowIndex;
+			flipRow(rowIndex, word);
+			schedule();
+		}
+
+		function schedule() {
+			window.clearTimeout(timer);
+			if (userPaused || !visible || document.hidden) return;
+			timer = window.setTimeout(step, 1600 + Math.random() * 1800);
+		}
+
+		function stop() {
+			window.clearTimeout(timer);
+			timer = undefined;
+		}
+
+		toggle.hidden = false;
+		toggle.addEventListener('click', () => {
+			userPaused = !userPaused;
+			toggle.setAttribute('aria-pressed', String(userPaused));
+			toggle.textContent = (userPaused ? toggle.dataset.playLabel : toggle.dataset.pauseLabel) ?? '';
+			if (userPaused) stop();
+			else schedule();
+		});
+
+		document.addEventListener('visibilitychange', () => (document.hidden ? stop() : schedule()));
+
+		new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting;
+			if (visible) schedule();
+			else stop();
+		}).observe(root);
+	}
+
+	if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		document.querySelectorAll<HTMLElement>('[data-tile-board]').forEach(setupBoard);
+	}
+</script>
+
+<style>
+	.board {
+		display: grid;
+		gap: var(--tile-gap);
+		width: max-content;
+		max-width: 100%;
+	}
+
+	.board__row {
+		display: grid;
+		grid-template-columns: repeat(var(--columns), var(--tile));
+		gap: var(--tile-gap);
+	}
+
+	.tile {
+		width: var(--tile);
+		height: var(--tile);
+		display: grid;
+		place-items: center;
+		border: var(--border-width) solid transparent;
+		border-radius: var(--radius-sm);
+		font-family: var(--font-display);
+		font-weight: var(--weight-heavy);
+		font-size: var(--text-tile);
+		line-height: 1;
+		transition: transform var(--duration-tile) var(--ease);
+	}
+
+	.tile.is-flipping {
+		transform: rotateX(90deg);
+	}
+
+	.tile--green {
+		background: var(--color-green);
+		color: var(--color-on-dark);
+	}
+
+	.tile--gold {
+		background: var(--color-gold);
+		color: var(--color-ink);
+	}
+
+	.tile--grey {
+		background: var(--color-miss);
+		color: var(--color-on-dark);
+	}
+
+	.tile--red {
+		background: var(--color-red);
+		color: var(--color-on-dark);
+	}
+
+	.tile--ink {
+		background: var(--color-ink);
+		color: var(--color-on-dark);
+	}
+
+	.tile--plain {
+		background: var(--color-card);
+		color: var(--color-ink);
+		border-color: var(--color-line);
+	}
+
+	.tile--empty {
+		background: transparent;
+		border: var(--border-width) dashed var(--color-line);
+	}
+
+	.board__toggle {
+		margin-top: 14px;
+		padding: 4px 10px;
+		font-size: var(--text-sm);
+		font-weight: var(--weight-semibold);
+		color: var(--color-ink-soft);
+		background: transparent;
+		border: var(--border-soft);
+		border-radius: var(--radius-sm);
+		cursor: pointer;
+	}
+
+	.board__toggle:hover {
+		color: var(--color-ink);
+		border-color: var(--color-ink);
+	}
+
+	.board__toggle[hidden] {
+		display: none;
+	}
+
+	@media (max-width: 38.75em) {
+		.board__row {
+			grid-template-columns: repeat(
+				var(--columns),
+				calc((100vw - 2 * var(--gutter) - (var(--columns) - 1) * var(--tile-gap)) / var(--columns))
+			);
+		}
+
+		.tile {
+			width: auto;
+			height: auto;
+			aspect-ratio: 1;
+			border-radius: 5px;
+		}
+	}
+</style>

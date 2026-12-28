@@ -1,63 +1,118 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
-import Layout from '../layouts/BlogPost.astro';
+import { getCollection } from 'astro:content';
+import headshot from '../assets/people/headshot.png';
+import Hero from '../components/sections/Hero.astro';
+import LogoGrid from '../components/sections/LogoGrid.astro';
+import Testimonials from '../components/sections/Testimonials.astro';
+import TextColumns from '../components/sections/TextColumns.astro';
+import Timeline from '../components/sections/Timeline.astro';
+import Button from '../components/ui/Button.astro';
+import Portrait from '../components/ui/Portrait.astro';
+import { site } from '../data/site';
+import { socialLinks } from '../data/social';
+import { techStack } from '../data/tech';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const intro =
+	'B.Tech engineer turned full-stack web developer with 14+ years of experience building secure, scalable digital platforms. Acquia-certified and trusted by agencies and enterprises, with a strong track record in open-source contribution, technical leadership, and modern development practices.';
+
+const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+
+const testimonials = (await getCollection('testimonials'))
+	.sort((a, b) => a.data.order - b.data.order)
+	.map(({ data, body = '' }) => ({
+		name: data.name,
+		role: data.role,
+		avatar: data.avatar,
+		profileUrl: data.profileUrl,
+		paragraphs: body
+			.split(/\n\s*\n/)
+			.map((paragraph) => paragraph.trim())
+			.filter(Boolean),
+	}));
 ---
 
-<Layout
-	title="About Me"
-	description="Lorem ipsum dolor sit amet"
-	pubDate={new Date('August 08 2021')}
-	heroImage={AboutHeroImage}
->
-	<p>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-		labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo
-		viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam
-		adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus
-		et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus
-		vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque
-		sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
-	</p>
+<BaseLayout title="About" description={intro}>
+	<Hero variant="page" title="Hello, I am Malabya" lede={intro} breadcrumbs={[{ label: 'About' }]}>
+		<Portrait slot="visual" src={headshot} alt="Portrait of Malabya Tewari" priority />
+	</Hero>
 
-	<p>
-		Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non
-		tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non
-		blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna
-		porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis
-		massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc.
-		Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis
-		bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra
-		massa massa ultricies mi.
-	</p>
+	<Timeline
+		id="experience"
+		title="Education & Experience"
+		intro="With a career spanning agencies, startups, and enterprise projects, I’ve led technical teams, architected large-scale platforms, and solved complex problems across the full web stack. Every role has shaped how I build — with clarity, efficiency, and long-term impact in mind."
+		items={experience.map(({ data }) => ({ title: data.title, organisation: data.organisation, period: data.period }))}
+	>
+		<Button slot="action" href={site.resumePath} variant="yes" download>Download Resume</Button>
+	</Timeline>
 
-	<p>
-		Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl
-		suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet
-		nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae
-		turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem
-		dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat
-		semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus
-		vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum
-		facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam
-		vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla
-		urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
-	</p>
+	<LogoGrid
+		id="stack"
+		title="Technology Stack"
+		intro="The tools, skills & technologies I work with."
+		items={techStack}
+		columns={6}
+	/>
 
-	<p>
-		Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper
-		viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc
-		scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur
-		gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus
-		pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim
-		blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id
-		cursus metus aliquam eleifend mi.
-	</p>
+	<TextColumns id="about-more" firstTitle="Contributed. Certified. Committed to Quality." secondTitle="Code. Community. Coffee.">
+		<Fragment slot="first">
+			<p>
+				Versatile across modern CMS platforms and frontend frameworks — from Drupal and Contentful to React, Next.js,
+				and Tailwind CSS — with a strong foundation in backend architecture, DevOps workflows, and clean,
+				component-driven development.
+			</p>
+			<p>
+				Co-author of <a href="https://www.amazon.in/Drupal-Development-Beginners-Guide/dp/1785284886"
+					><em>Drupal 8 Development: Beginner’s Guide</em></a
+				>, open-source contributor, and active community member, I enjoy mentoring new developers, simplifying
+				complexity, and solving problems that matter.
+			</p>
+			<p>
+				Driven by the Japanese business philosophy of <em>Kaizen</em>, I believe in continuous improvement — refining my
+				craft a little every day through curiosity, collaboration, and code.
+			</p>
+		</Fragment>
+		<Fragment slot="second">
+			<p>
+				Based in Bangalore, I share life with my two dogs — Bruno & Mars — and balance code with long bike rides,
+				evening badminton, and the occasional PS5 session.
+			</p>
+			<p>
+				When I’m not building or learning something new, I’m connecting with people who love the web as much as I do.
+				Feel free to reach out — whether it’s to collaborate, chat about tech, or share a good dev meme, I’m always up
+				for it.
+			</p>
+			<p>Follow me on social, check out my contributions, or just drop a hello — I’d love to connect.</p>
+			<ul class="social-buttons">
+				{
+					socialLinks.map((link) => (
+						<li>
+							<Button href={link.href} size="sm" external>
+								{link.label}
+							</Button>
+						</li>
+					))
+				}
+			</ul>
+		</Fragment>
+	</TextColumns>
 
-	<p>
-		Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta
-		nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam
-		tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci
-		ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar
-		proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
-	</p>
-</Layout>
+	<Testimonials
+		id="recommendations"
+		title="LinkedIn Recommendations"
+		intro="A collection of recommendations from colleagues and collaborators on LinkedIn, sharing their experience of working with me. These words reflect how I approach problems, collaborate with teams, and contribute across projects."
+		items={testimonials}
+		profileLinkHint=" on LinkedIn (opens in a new tab)"
+	/>
+</BaseLayout>
+
+<style>
+	.social-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+</style>

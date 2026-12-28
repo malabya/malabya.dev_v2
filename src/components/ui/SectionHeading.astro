@@ -1,0 +1,57 @@
+---
+interface Props {
+	title: string;
+	/** Lede paragraph under the heading. */
+	intro?: string;
+	level?: 'h1' | 'h2';
+	id?: string;
+	tone?: 'default' | 'inverse';
+}
+
+const { title, intro, level: Heading = 'h2', id, tone = 'default' } = Astro.props;
+const hasAction = Astro.slots.has('action');
+---
+
+<div class:list={['heading', `heading--${tone}`]}>
+	<div class="heading__row">
+		<Heading id={id} class="heading__title">{title}</Heading>
+		{
+			hasAction && (
+				<div class="heading__action">
+					<slot name="action" />
+				</div>
+			)
+		}
+	</div>
+	{intro && <p class="heading__lede">{intro}</p>}
+</div>
+
+<style>
+	.heading__row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: var(--space-4) var(--space-8);
+	}
+
+	.heading__title {
+		font-size: var(--text-h2);
+		max-width: 18ch;
+	}
+
+	.heading__lede {
+		font-size: var(--text-md);
+		color: var(--color-ink-soft);
+		max-width: var(--measure);
+		margin-top: 18px;
+	}
+
+	.heading--inverse .heading__title {
+		color: var(--color-on-dark);
+	}
+
+	.heading--inverse .heading__lede {
+		color: var(--color-on-dark-soft);
+	}
+</style>

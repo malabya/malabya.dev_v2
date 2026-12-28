@@ -1,0 +1,126 @@
+---
+import type { NavItem } from '../../data/navigation';
+
+interface Props {
+	wordmark: string;
+	siteName: string;
+	nav: NavItem[];
+	/** The nav item shown as the red tilted stamp. */
+	stampHref?: string;
+}
+
+const { wordmark, siteName, nav, stampHref } = Astro.props;
+const current = Astro.url.pathname.replace(/\.html$/, '');
+const isCurrent = (href: string) => current === href || current.startsWith(`${href}/`);
+---
+
+<header class="top">
+	<a href="/" class="top__mark" aria-label={`${siteName}, home`}>{wordmark}</a>
+	<nav aria-label="Main">
+		<ul class="top__nav">
+			{
+				nav.map((item) => (
+					<li>
+						<a
+							href={item.href}
+							class:list={['top__link', item.href === stampHref && 'top__link--stamp']}
+							aria-current={isCurrent(item.href) ? 'page' : undefined}
+						>
+							{item.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+</header>
+
+<style>
+	.top {
+		max-width: calc(var(--container) + 2 * var(--gutter));
+		margin-inline: auto;
+		padding: 22px var(--gutter);
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--space-4);
+	}
+
+	.top__mark {
+		font-family: var(--font-display);
+		font-weight: var(--weight-heavy);
+		font-size: 1.25rem;
+		letter-spacing: var(--tracking-tight);
+		text-decoration: none;
+		text-transform: uppercase;
+	}
+
+	.top__nav {
+		display: flex;
+		align-items: center;
+		gap: var(--space-5);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.top__link {
+		font-family: var(--font-display);
+		font-weight: var(--weight-bold);
+		font-size: 1rem;
+		text-decoration: none;
+		text-underline-offset: 0.3em;
+		text-decoration-thickness: var(--border-width);
+	}
+
+	.top__link:hover,
+	.top__link[aria-current='page'] {
+		text-decoration-line: underline;
+	}
+
+	.top__link[aria-current='page'] {
+		text-decoration-color: var(--color-red);
+	}
+
+	.top__link--stamp {
+		display: inline-block;
+		padding: 5px 12px 6px;
+		border-radius: var(--radius-sm);
+		background: var(--color-red);
+		color: var(--color-on-dark);
+		transform: rotate(var(--tilt));
+		transition: transform var(--duration-fast) var(--ease);
+	}
+
+	.top__link--stamp:hover {
+		text-decoration-line: none;
+		transform: rotate(0deg);
+	}
+
+	.top__link--stamp[aria-current='page'] {
+		text-decoration-line: none;
+		background: var(--color-ink);
+	}
+
+	@media (max-width: 38.75em) {
+		.top {
+			gap: var(--space-2);
+		}
+
+		.top__mark {
+			font-size: 1.05rem;
+		}
+
+		.top__nav {
+			gap: var(--space-3);
+		}
+
+		.top__link {
+			font-size: var(--text-sm);
+		}
+
+		.top__link--stamp {
+			padding: 4px 8px 5px;
+		}
+	}
+</style>

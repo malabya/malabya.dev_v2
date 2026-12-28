@@ -1,0 +1,121 @@
+---
+import Container from '../ui/Container.astro';
+
+export interface TimelineItem {
+	title: string;
+	organisation: string;
+	period: string;
+}
+
+interface Props {
+	id: string;
+	title: string;
+	intro?: string;
+	items: TimelineItem[];
+}
+
+const { id, title, intro, items } = Astro.props;
+const headingId = `${id}-title`;
+const hasAction = Astro.slots.has('action');
+---
+
+<section class="timeline" aria-labelledby={headingId}>
+	<Container class="timeline__grid">
+		<div class="timeline__intro">
+			<h2 id={headingId}>{title}</h2>
+			{intro && <p class="timeline__lede">{intro}</p>}
+			{
+				hasAction && (
+					<div class="timeline__action">
+						<slot name="action" />
+					</div>
+				)
+			}
+		</div>
+		<dl class="timeline__list">
+			{
+				items.map((item) => (
+					<div class="timeline__item">
+						<dt>{item.title}</dt>
+						<dd>
+							<span class="timeline__org">{item.organisation}</span>
+							<span class="timeline__period">{item.period}</span>
+						</dd>
+					</div>
+				))
+			}
+		</dl>
+	</Container>
+</section>
+
+<style>
+	.timeline {
+		padding-block: var(--section-pad);
+	}
+
+	.timeline :global(.timeline__grid) {
+		display: grid;
+		grid-template-columns: 1fr 1.1fr;
+		gap: var(--space-10);
+		align-items: start;
+	}
+
+	.timeline__intro h2 {
+		max-width: 13ch;
+	}
+
+	.timeline__lede {
+		margin-top: 18px;
+		font-size: var(--text-md);
+		color: var(--color-ink-soft);
+		max-width: var(--measure);
+	}
+
+	.timeline__action {
+		margin-top: 30px;
+	}
+
+	.timeline__list {
+		margin: 0;
+		border-top: var(--rule-strong);
+	}
+
+	.timeline__item {
+		padding: 18px 0;
+		border-bottom: var(--rule);
+	}
+
+	.timeline__item dt {
+		font-family: var(--font-display);
+		font-weight: var(--weight-heavy);
+		font-size: var(--text-h3);
+		letter-spacing: var(--tracking-tight);
+		line-height: var(--leading-snug);
+	}
+
+	.timeline__item dd {
+		margin: 6px 0 0;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-1) var(--space-4);
+		color: var(--color-ink-soft);
+	}
+
+	.timeline__period {
+		font-weight: var(--weight-semibold);
+		color: var(--color-red-text);
+		font-size: var(--text-sm);
+	}
+
+	@media (max-width: 57.5em) {
+		.timeline :global(.timeline__grid) {
+			grid-template-columns: 1fr;
+			gap: var(--space-8);
+		}
+
+		.timeline__intro h2 {
+			max-width: 18ch;
+		}
+	}
+</style>

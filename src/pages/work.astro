@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Hero from '../components/sections/Hero.astro';
+import ProjectList from '../components/sections/ProjectList.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const intro =
+	'A curated selection of digital projects delivered for startups, agencies, and mission-driven brands — blending strategy, clean architecture, and performance-focused development.';
+
+const projects = (await getCollection('projects'))
+	.sort((a, b) => a.data.order - b.data.order)
+	.map(({ data, body = '' }) => ({
+		title: data.title,
+		url: data.url,
+		image: data.image,
+		imageAlt: data.imageAlt,
+		company: data.company,
+		tags: data.tags,
+		description: body.trim(),
+	}));
+---
+
+<BaseLayout title="Work" description={intro}>
+	<Hero variant="page" title="Selected Projects" lede={intro} breadcrumbs={[{ label: 'Work' }]} />
+	<ProjectList projects={projects} label="Projects" linkHint=" (opens in a new tab)" />
+</BaseLayout>

@@ -1,0 +1,255 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Breadcrumbs from '../components/layout/Breadcrumbs.astro';
+import PostList from '../components/sections/PostList.astro';
+import BrowserFrame from '../components/ui/BrowserFrame.astro';
+import Container from '../components/ui/Container.astro';
+import FormattedDate from '../components/ui/FormattedDate.astro';
+import Tag from '../components/ui/Tag.astro';
+import { site } from '../data/site';
+import { getPublishedPosts, readingTimeLabel, toPostSummary } from '../lib/posts';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+	url: string;
+}
+
+const { post, url } = Astro.props;
+const { title, description, pubDate, updatedDate, category, readingMinutes, heroImage, heroAlt, tags } = post.data;
+
+const morePosts = (await getPublishedPosts()).filter((entry) => entry.id !== post.id).map(toPostSummary);
+
+const articleJsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: title,
+	description,
+	datePublished: pubDate.toISOString(),
+	dateModified: (updatedDate ?? pubDate).toISOString(),
+	author: { '@type': 'Person', name: site.name, url: site.url },
+	mainEntityOfPage: url,
+	keywords: tags.join(', '),
+};
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	image={heroImage}
+	type="article"
+	publishedTime={pubDate}
+	jsonLd={[articleJsonLd]}
+>
+	<article class="article">
+		<Container width="narrow" as="header" class="article__header">
+			<Breadcrumbs items={[{ label: 'Blog', href: '/blog' }, { label: title }]} />
+			<p class="article__category">{category}</p>
+			<h1 class="article__title">{title}</h1>
+			<p class="article__lede">{description}</p>
+			<p class="article__meta">
+				<FormattedDate date={pubDate} /> • {readingTimeLabel(readingMinutes)}
+				{
+					updatedDate && (
+						<>
+							{' '}
+							• Updated <FormattedDate date={updatedDate} />
+						</>
+					)
+				}
+			</p>
+		</Container>
+
+		<Container width="narrow" class="article__media">
+			<BrowserFrame ratio="16 / 9">
+				<Image
+					src={heroImage}
+					alt={heroAlt ?? ''}
+					width={736}
+					widths={[400, 736, 1100]}
+					sizes="(max-width: 800px) 100vw, 736px"
+					loading="eager"
+					fetchpriority="high"
+					class="article__hero"
+				/>
+			</BrowserFrame>
+		</Container>
+
+		<Container width="narrow" class="prose">
+			<slot />
+		</Container>
+
+		{
+			tags.length > 0 && (
+				<Container width="narrow" as="footer">
+					<ul class="article__tags" aria-label="Tags">
+						{tags.map((tag) => (
+							<Tag as="li">{tag}</Tag>
+						))}
+					</ul>
+				</Container>
+			)
+		}
+	</article>
+
+	{
+		morePosts.length > 0 && (
+			<PostList id="more-posts" title="More from the Blog" action={{ label: 'All Blogs', href: '/blog' }} posts={morePosts} />
+		)
+	}
+</BaseLayout>
+
+<style>
+	.article {
+		padding-bottom: var(--space-10);
+	}
+
+	.article :global(.article__header) {
+		padding-block: 36px var(--space-9);
+	}
+
+	.article__category {
+		margin-top: var(--space-9);
+		font-family: var(--font-display);
+		font-weight: var(--weight-bold);
+		font-size: var(--text-lg);
+		color: var(--color-red-text);
+	}
+
+	.article__title {
+		margin-top: 14px;
+		font-size: var(--text-h1);
+	}
+
+	.article__lede {
+		margin-top: 18px;
+		font-size: var(--text-md);
+		color: var(--color-ink-soft);
+	}
+
+	.article__meta {
+		margin-top: var(--space-6);
+		padding-top: var(--space-4);
+		border-top: var(--rule-strong);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-semibold);
+	}
+
+	.article :global(.article__media) {
+		margin-bottom: var(--space-10);
+	}
+
+	.article :global(.article__hero) {
+		object-fit: cover;
+	}
+
+	.article__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: var(--space-10) 0 0;
+		padding: var(--space-6) 0 0;
+		border-top: var(--rule);
+		list-style: none;
+	}
+
+	/* Rendered Markdown */
+	.article :global(.prose) {
+		font-size: var(--text-base);
+		line-height: var(--leading-relaxed);
+	}
+
+	.article :global(.prose > * + *) {
+		margin-top: var(--space-5);
+	}
+
+	.article :global(.prose h2) {
+		margin-top: var(--space-10);
+		font-size: var(--text-xl);
+		line-height: var(--leading-snug);
+		letter-spacing: var(--tracking-tight);
+		max-width: none;
+	}
+
+	.article :global(.prose h3) {
+		margin-top: var(--space-8);
+	}
+
+	.article :global(.prose h4) {
+		margin-top: var(--space-7);
+		font-size: var(--text-md);
+		letter-spacing: var(--tracking-tight);
+	}
+
+	.article :global(.prose h2 + *),
+	.article :global(.prose h3 + *),
+	.article :global(.prose h4 + *) {
+		margin-top: var(--space-3);
+	}
+
+	.article :global(.prose a) {
+		color: var(--color-red-text);
+		font-weight: var(--weight-semibold);
+		text-underline-offset: 0.18em;
+	}
+
+	.article :global(.prose ul),
+	.article :global(.prose ol) {
+		padding-left: var(--space-6);
+	}
+
+	.article :global(.prose li + li) {
+		margin-top: var(--space-2);
+	}
+
+	.article :global(.prose li::marker) {
+		color: var(--color-red);
+	}
+
+	.article :global(.prose hr) {
+		border: none;
+		border-top: var(--rule);
+		margin-block: var(--space-9);
+	}
+
+	.article :global(.prose img) {
+		border: var(--border-soft);
+		border-radius: var(--radius-md);
+		background: var(--color-card);
+	}
+
+	.article :global(.prose figure) {
+		margin-inline: 0;
+	}
+
+	.article :global(.prose figure > p) {
+		margin: 0;
+	}
+
+	.article :global(.prose figcaption) {
+		margin-top: var(--space-2);
+		font-size: var(--text-sm);
+		color: var(--color-ink-soft);
+	}
+
+	.article :global(.prose :not(pre) > code) {
+		font-family: var(--font-mono);
+		font-size: 0.88em;
+		padding: 0.1em 0.35em;
+		background: var(--color-key);
+		border-radius: var(--radius-sm);
+	}
+
+	.article :global(.prose pre) {
+		padding: var(--space-5);
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		line-height: var(--leading-body);
+		border: var(--border);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
+		overflow-x: auto;
+		tab-size: 2;
+	}
+</style>

@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import type { TechItem } from '../../data/tech';
+import Container from '../ui/Container.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+interface Props {
+	id: string;
+	title: string;
+	intro?: string;
+	items: TechItem[];
+	/** Extra lines of plain text shown as ruled rows under the logos. */
+	lines?: string[][];
+	/** band: dark navy band. plain: on the page background. */
+	tone?: 'band' | 'plain';
+	/** Logos per row on wide screens; drops to 4 on tablets and 3 on phones. */
+	columns?: 4 | 6 | 8;
+}
+
+const { id, title, intro, items, lines = [], tone = 'plain', columns = 6 } = Astro.props;
+const headingId = `${id}-title`;
+---
+
+<section class:list={['logos', `logos--${tone}`]} aria-labelledby={headingId}>
+	<Container>
+		<SectionHeading id={headingId} title={title} intro={intro} tone={tone === 'band' ? 'inverse' : 'default'} />
+		<ul class="logos__grid" style={`--cols: ${columns}`}>
+			{
+				items.map((item) => (
+					<li class="logos__item">
+						<Image src={item.logo} alt="" width={48} height={48} class="logos__logo" />
+						<span>{item.label}</span>
+					</li>
+				))
+			}
+		</ul>
+		{
+			lines.length > 0 && (
+				<ul class="logos__lines">
+					{lines.map((words) => (
+						<li>{words.join(' • ')}</li>
+					))}
+				</ul>
+			)
+		}
+	</Container>
+</section>
+
+<style>
+	.logos {
+		padding-block: var(--section-pad);
+	}
+
+	.logos--band {
+		background: var(--color-ink);
+		color: var(--color-on-dark);
+	}
+
+	.logos__grid {
+		display: grid;
+		grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+		gap: 10px;
+		margin: 44px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.logos__item {
+		display: grid;
+		justify-items: center;
+		align-content: center;
+		gap: var(--space-3);
+		padding: var(--space-5) var(--space-2);
+		background: var(--color-card);
+		color: var(--color-ink);
+		border: var(--border-soft);
+		border-radius: var(--radius-md);
+		font-weight: var(--weight-semibold);
+		font-size: var(--text-sm);
+		text-align: center;
+	}
+
+	.logos--band .logos__item {
+		border-color: transparent;
+	}
+
+	.logos__item :global(.logos__logo) {
+		width: var(--logo-size);
+		height: var(--logo-size);
+		object-fit: contain;
+	}
+
+	.logos__lines {
+		margin: 44px 0 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.logos--band .logos__lines {
+		border-top-color: var(--color-dark-rule);
+	}
+
+	.logos__lines li {
+		padding: 20px 0;
+		border-bottom: 1px solid var(--color-line);
+		font-family: var(--font-display);
+		font-weight: var(--weight-bold);
+		font-size: 1.25rem;
+		line-height: 1.25;
+	}
+
+	.logos--band .logos__lines li {
+		border-bottom-color: var(--color-dark-rule);
+	}
+
+	@media (max-width: 57.5em) {
+		.logos__grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 38.75em) {
+		.logos__grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.logos__item {
+			padding: var(--space-4) var(--space-1);
+		}
+	}
+</style>

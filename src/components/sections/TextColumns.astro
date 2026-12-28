@@ -1,0 +1,69 @@
+---
+import Container from '../ui/Container.astro';
+
+interface Props {
+	id: string;
+	/** Heading for the first column; its body goes in the `first` slot. */
+	firstTitle: string;
+	/** Heading for the second column; its body goes in the `second` slot. */
+	secondTitle: string;
+}
+
+const { id, firstTitle, secondTitle } = Astro.props;
+---
+
+<section class="columns" aria-labelledby={`${id}-first`}>
+	<Container class="columns__grid">
+		<div class="columns__col">
+			<h2 id={`${id}-first`} class="columns__title">{firstTitle}</h2>
+			<div class="columns__body"><slot name="first" /></div>
+		</div>
+		<div class="columns__col">
+			<h2 class="columns__title">{secondTitle}</h2>
+			<div class="columns__body"><slot name="second" /></div>
+		</div>
+	</Container>
+</section>
+
+<style>
+	.columns {
+		padding-block: var(--section-pad);
+	}
+
+	.columns :global(.columns__grid) {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-10);
+		align-items: start;
+	}
+
+	.columns__title {
+		font-size: var(--text-big);
+		line-height: 1.08;
+		max-width: 16ch;
+	}
+
+	.columns__body {
+		margin-top: var(--space-6);
+		color: var(--color-ink-soft);
+	}
+
+	.columns__body :global(p + p),
+	.columns__body :global(p + ul),
+	.columns__body :global(ul + p) {
+		margin-top: 16px;
+	}
+
+	.columns__body :global(a) {
+		color: var(--color-ink);
+		font-weight: var(--weight-semibold);
+		text-underline-offset: 0.18em;
+	}
+
+	@media (max-width: 57.5em) {
+		.columns :global(.columns__grid) {
+			grid-template-columns: 1fr;
+			gap: var(--space-9);
+		}
+	}
+</style>

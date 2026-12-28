@@ -1,0 +1,62 @@
+---
+interface Props {
+	/** Aspect ratio of the content area, e.g. "3 / 2". */
+	ratio?: string;
+	class?: string;
+}
+
+const { ratio = '3 / 2', class: className } = Astro.props;
+---
+
+<div class:list={['frame', className]}>
+	<div class="frame__bar" aria-hidden="true">
+		<span class="frame__dot frame__dot--red"></span>
+		<span class="frame__dot frame__dot--gold"></span>
+		<span class="frame__dot frame__dot--green"></span>
+	</div>
+	<div class="frame__view" style={`aspect-ratio: ${ratio}`}>
+		<slot />
+	</div>
+</div>
+
+<style>
+	.frame {
+		background: var(--color-card);
+		border: var(--border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-md);
+		overflow: hidden;
+	}
+
+	.frame__bar {
+		display: flex;
+		gap: var(--space-2);
+		padding: var(--space-3) var(--space-4);
+		border-bottom: var(--border);
+		background: var(--color-paper);
+	}
+
+	.frame__dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+	}
+
+	.frame__dot--red {
+		background: var(--color-red);
+	}
+
+	.frame__dot--gold {
+		background: var(--color-gold);
+	}
+
+	.frame__dot--green {
+		background: var(--color-green);
+	}
+
+	.frame__view :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+</style>
